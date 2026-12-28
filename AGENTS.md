@@ -1,4 +1,4 @@
-# Working on jkorbmacher.org
+# Working on jkorbmacher.xyz
 
 This directory is the live website source. Start with [doc/README.md](doc/README.md)
 and [doc/design.md](doc/design.md). The parent workspace contains historical

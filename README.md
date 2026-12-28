@@ -1,7 +1,7 @@
-# jkorbmacher.org
+# jkorbmacher.xyz
 
 Source for Johannes Korbmacher’s personal website at
-[jkorbmacher.org](https://jkorbmacher.org/).
+[jkorbmacher.xyz](https://jkorbmacher.xyz/).
 
 The site is built with [Hugo](https://gohugo.io/) and deployed automatically to
 GitHub Pages. It uses a small custom design: no theme, no JavaScript framework,

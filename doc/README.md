@@ -1,6 +1,6 @@
 # Website knowledge base
 
-`jkorbmacher.org` is a small, static Hugo website deployed to GitHub Pages.
+`jkorbmacher.xyz` is a small, static Hugo website deployed to GitHub Pages.
 Start with the [agent guide](../AGENTS.md) for working rules.
 
 - [Development](development.md): architecture, local commands, checks, and file map.

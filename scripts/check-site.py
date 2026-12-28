@@ -10,6 +10,10 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 
+DOMAIN = 'jkorbmacher.xyz'
+ORIGIN = 'https://' + DOMAIN
+
+
 class Document(HTMLParser):
     def __init__(self, path):
         super().__init__()
@@ -55,14 +59,20 @@ def check_site(root, require_cvs, embargoed):
     routes = ['', 'slides/', slide] + ([] if embargoed else [project])
     pages = {}
     for lang, prefix in prefixes.items():
+        card = ORIGIN + ('/og.png' if lang == 'en' else f'/og.{lang}.png')
         for route in routes:
             url = prefix + route
             path = root / url.lstrip('/') / 'index.html'
             assert path.is_file(), f'Missing page: {url}'
             page = pages[url] = Document(path)
             assert page.select('html', lang=locales[lang]), f'Wrong language: {url}'
-            canonical = 'https://jkorbmacher.org' + url
+            canonical = ORIGIN + url
             assert page.select('link', rel='canonical', href=canonical), f'Wrong canonical: {url}'
+            assert page.select('meta', property='og:url', content=canonical), f'Wrong sharing URL: {url}'
+            for key, name in [('property', 'og:image'), ('name', 'twitter:image')]:
+                assert page.select('meta', **{key: name}, content=card), f'Wrong {name}: {url}'
+                alt = page.select('meta', **{key: name + ':alt'})
+                assert alt and DOMAIN in alt[0]['content'], f'Wrong {name} description: {url}'
             assert len(page.switcher) == 4, f'Incomplete language switcher: {url}'
             assert len([a for a in page.switcher if a.get('aria-current') == 'page']) == 1
             for target, target_prefix in prefixes.items():
@@ -72,8 +82,8 @@ def check_site(root, require_cvs, embargoed):
                 assert link.get('aria-label') and link.get('title') and link.get('lang')
                 assert 'target' not in link, 'Language switches must stay in the same tab'
                 assert (link.get('aria-current') == 'page') == (target == lang)
-                assert page.select('link', rel='alternate', hreflang=locales[target], href='https://jkorbmacher.org' + expected)
-            assert page.select('link', rel='alternate', hreflang='x-default', href='https://jkorbmacher.org/' + route)
+                assert page.select('link', rel='alternate', hreflang=locales[target], href=ORIGIN + expected)
+            assert page.select('link', rel='alternate', hreflang='x-default', href=ORIGIN + '/' + route)
             if not route:
                 assert page.select('a', href='/' + cvs[lang]['path']), f'Wrong CV: {url}'
                 assert bool(page.select('a', href=prefix + project)) != embargoed
@@ -85,7 +95,9 @@ def check_site(root, require_cvs, embargoed):
                 contact_label = {'en': 'Contact', 'de': 'Kontakt', 'nl': 'Contact', 'it': 'Contatti'}[lang]
                 assert re.search(r'id=["\']?contact-title["\']?[^>]*>' + contact_label + '</h2>', raw), f'Untranslated contact heading: {url}'
             if route in [project, slide]:
-                assert page.select('a', href=prefix, **{'class': 'site-return'}), f'Home link loses language: {url}'
+                home = page.select('a', href=prefix, **{'class': 'site-return'})
+                assert home, f'Home link loses language: {url}'
+                assert DOMAIN in home[0].get('aria-label', ''), f'Wrong home link label: {url}'
             if route == slide:
                 assert page.select('iframe', src='https://link.excalidraw.com/p/readonly/wWzsSFToiHH92Ijb7wwL', title='No Variables (Gap.12, September 2025)')
             if route == project:
@@ -107,7 +119,7 @@ def check_site(root, require_cvs, embargoed):
                 continue
             parsed = urlsplit(value)
             if parsed.scheme or parsed.netloc:
-                if parsed.netloc != 'jkorbmacher.org':
+                if parsed.netloc != DOMAIN:
                     continue
             path = unquote(parsed.path) or url
             if path in allowed_cvs and not require_cvs:
@@ -125,7 +137,8 @@ def check_site(root, require_cvs, embargoed):
             data = (root / cv['path']).read_bytes()
             assert data.startswith(b'%PDF-') and b'%%EOF' in data[-1024:]
     for sitemap in root.rglob('sitemap.xml'):
-        ET.parse(sitemap)
+        for loc in ET.parse(sitemap).iterfind('.//{*}loc'):
+            assert loc.text.startswith(ORIGIN + '/'), f'Wrong domain in {sitemap}: {loc.text}'
     print(f'Checked {len(pages)} pages: languages, navigation, metadata, names, local links, assets, and publication rules.' + (' All four CVs are valid PDFs.' if require_cvs else ' CV downloads not required.'))
 
 

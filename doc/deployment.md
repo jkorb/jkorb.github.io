@@ -11,7 +11,7 @@ manual workflow run from `main`, also deploys it.
    downloads the four current CV releases.
 3. `python3 scripts/check-site.py --require-cvs` validates pages, navigation, and PDFs.
 4. The workflow uploads `public/` as the Pages artifact.
-5. The deployment job publishes it at `https://jkorbmacher.org/`.
+5. The deployment job publishes it at `https://jkorbmacher.xyz/`.
 
 Generated files and CV PDFs are never committed. A failed build, CV download, or
 validation check prevents deployment; the previously deployed site remains live.
@@ -35,7 +35,7 @@ regression checks with a proposed new version before changing the pin. See
 ## GitHub Pages configuration
 
 In **Settings → Pages**, select **GitHub Actions** as the source, set the custom
-domain to `jkorbmacher.org`, and enable **Enforce HTTPS** when available. Follow
+domain to `jkorbmacher.xyz`, and enable **Enforce HTTPS** when available. Follow
 GitHub's current [custom-domain documentation](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)
 if DNS changes are needed.
 
@@ -47,10 +47,10 @@ There is no scheduled deployment. When an embargo expires, push a change or run
 
 | Release | Public URL |
 | --- | --- |
-| English (US) | `https://jkorbmacher.org/cv_jkorbmacher.pdf` |
-| German | `https://jkorbmacher.org/de/cv.pdf` |
-| Dutch | `https://jkorbmacher.org/nl/cv.pdf` |
-| Italian | `https://jkorbmacher.org/it/cv.pdf` |
+| English (US) | `https://jkorbmacher.xyz/cv_jkorbmacher.pdf` |
+| German | `https://jkorbmacher.xyz/de/cv.pdf` |
+| Dutch | `https://jkorbmacher.xyz/nl/cv.pdf` |
+| Italian | `https://jkorbmacher.xyz/it/cv.pdf` |
 
 Each source URL and public path is maintained in `data/cv.json`. If replacing a
 Dropbox file preserves its shared link, rerun the deployment workflow to publish

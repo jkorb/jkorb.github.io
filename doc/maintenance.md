@@ -170,7 +170,7 @@ documented in `doc/deployment.md`.
 - Put images Hugo should process in `assets/images/`.
 - Put files that should be copied unchanged in `static/`.
 - A file at `static/slides/talk.pdf` becomes
-  `https://jkorbmacher.org/slides/talk.pdf`.
+  `https://jkorbmacher.xyz/slides/talk.pdf`.
 
 The CV is handled differently so that its binary data is not committed to Git.
 See [Deployment and CV hosting](deployment.md#updating-cv-releases).
