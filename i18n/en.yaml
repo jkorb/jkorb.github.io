@@ -10,6 +10,8 @@ language:
   other: "Language"
 contact:
   other: "Contact"
+open_map:
+  other: "Open in Google Maps"
 elsewhere:
   other: "Elsewhere"
 projects:

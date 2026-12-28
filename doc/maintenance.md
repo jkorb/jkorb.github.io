@@ -9,7 +9,7 @@ served by GitHub Pages.
 | --- | --- |
 | `content/_index*.md` | Homepage translations, title, introduction, and profile-image settings |
 | `i18n/*.yaml` | Translated labels and project summaries |
-| `data/cv.json` | Language-specific CV sources and public paths |
+| `data/cv.json` | Compiled CV filenames and public paths by language |
 | `data/contact.yaml` | Postal address and email address |
 | `data/links.yaml` | Links shown under “Elsewhere” |
 | `data/projects.yaml` | Links shown under “Projects” |

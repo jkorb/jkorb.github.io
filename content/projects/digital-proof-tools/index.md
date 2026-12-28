@@ -11,7 +11,7 @@ funder_url: "https://www.nwo.nl/en/calls/ssh-open-competition-xs-2026-round-2"
 project_period: "12 months"
 milestones:
   - title: "Research strategy and proof blueprint"
-    status: "planned"
+    status: "active"
     description: "Maintain a strategy repository containing a dependency-aware proof blueprint built with [`leanblueprint`](https://github.com/PatrickMassot/leanblueprint), human-written proof plans, agentic skills, and records of the AI-assisted formalization workflow."
   - title: "Lean library for truthmaker semantics"
     status: "planned"

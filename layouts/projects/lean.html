@@ -1,7 +1,5 @@
 {{ define "main" }}
   <main id="main-content" class="project-page">
-    {{ partial "home-control.html" . }}
-
     <header class="project-header">
       <h1>{{ .Title }}</h1>
       {{ with .Params.subtitle }}<div class="project-summary">{{ . | markdownify }}</div>{{ end }}
@@ -28,9 +26,9 @@
           <ol class="milestone-list">
             {{ range . }}
               {{ $status := .status | default "planned" }}
-              <li class="milestone milestone--{{ $status | urlize }}">
+              <li class="milestone milestone--{{ $status | urlize }}"{{ if eq $status "active" }} aria-current="step"{{ end }}>
                 <span class="milestone-marker" aria-hidden="true">
-                  {{ if eq $status "complete" }}✓{{ else if eq $status "active" }}•{{ end }}
+                  {{ if eq $status "complete" }}✓{{ end }}
                 </span>
                 <div class="milestone-body">
                   <h3>{{ .title }}</h3>

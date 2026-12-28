@@ -11,7 +11,7 @@ funder_url: "https://www.nwo.nl/en/calls/ssh-open-competition-xs-2026-round-2"
 project_period: "12 Monate"
 milestones:
   - title: "Forschungsstrategie und Beweisplan"
-    status: "planned"
+    status: "active"
     description: "Ein Strategie-Repository pflegen, das einen mit [`leanblueprint`](https://github.com/PatrickMassot/leanblueprint) erstellten Beweisplan mit expliziten Abhängigkeiten, von Menschen verfasste Beweisskizzen, Skills für KI-Agenten und Aufzeichnungen zum KI-gestützten Formalisierungsprozess enthält."
   - title: "Lean-Bibliothek für Wahrmachersemantik"
     status: "planned"

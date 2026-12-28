@@ -29,7 +29,7 @@ The generated `public/` directory is intentionally ignored by Git.
 - `content/` — Markdown pages
 - `data/` — contact details and homepage links
 - `i18n/` — English, German, Dutch, and Italian interface text
-- `scripts/` — CV downloads and generated-site checks
+- `scripts/` — CV installation and generated-site checks
 - `layouts/` — Hugo templates
 - `assets/` — processed styles, icons, and images
 - `static/` — files copied unchanged to the site
@@ -42,9 +42,10 @@ The generated `public/` directory is intentionally ignored by Git.
 Start with [AGENTS.md](AGENTS.md) for agent working instructions.
 
 US English is the default at `/`. German, Dutch, and Italian use `/de/`, `/nl/`,
-and `/it/`, with a small language control on every translated page. CVs are
-fetched from Dropbox during deployment; run `python3 scripts/fetch-cvs.py` after
-a local build to include them. Python 3 and curl are required for this step.
+and `/it/`, with a small language control on every translated page. GitHub Actions
+builds the four CVs from [jkorb/cv](https://github.com/jkorb/cv) and adds the
+PDFs to the Pages upload. A local Hugo preview works without TeX.
+See [deployment](doc/deployment.md) to include PDFs in a local build.
 
 The detailed documentation is kept separately:
 

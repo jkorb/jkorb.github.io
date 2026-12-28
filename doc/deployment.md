@@ -7,20 +7,32 @@ workflow. Pull requests build and validate the site. A push to `main`, or a
 manual workflow run from `main`, also deploys it.
 
 1. Hugo 0.164.0 builds the production site with missing-translation warnings enabled.
-2. Offline download-validation tests run, then `python3 scripts/fetch-cvs.py`
-   downloads the four current CV releases.
-3. `python3 scripts/check-site.py --require-cvs` validates pages, navigation, and PDFs.
-4. The workflow uploads `public/` as the Pages artifact.
-5. The deployment job publishes it at `https://jkorbmacher.xyz/`.
+2. The workflow tests the CV installer and checks out the latest `main` of
+   [jkorb/cv](https://github.com/jkorb/cv) into `cv-source/` on the runner.
+3. Make runs the CV tests and compiles all four PDFs in parallel.
+4. `scripts/install-cvs.py` checks the four PDFs and copies them into `public/`.
+5. `python3 scripts/check-site.py --require-cvs` validates pages, navigation, and PDFs.
+6. The workflow uploads only `public/` for deployment at `https://jkorbmacher.xyz/`.
 
-Generated files and CV PDFs are never committed. A failed build, CV download, or
-validation check prevents deployment; the previously deployed site remains live.
+The CV checkout and TeX build files stay outside `public/`. A failed checkout,
+build, or validation stops deployment and leaves the previous site live.
 
-Run the same commands locally before publishing:
+## Local release build
+
+Follow the [CV build instructions](https://github.com/jkorb/cv#readme) for
+Python 3.9+, Make and TeX Live or MacTeX. The workflow uses Ubuntu 24.04 and
+the TeX packages listed there. For a fresh checkout, run these commands from
+the website repository. If you already have the CV source, set `cv_dir` to
+that directory and skip the clone.
 
 ```sh
+cv_dir="$(mktemp -d)/cv"
+git clone --depth 1 --branch main https://github.com/jkorb/cv.git "$cv_dir"
 hugo --minify --gc --cleanDestinationDir --printI18nWarnings --panicOnWarning
-python3 scripts/fetch-cvs.py
+python3 scripts/test-install-cvs.py
+make -C "$cv_dir" test
+make -C "$cv_dir" -j4 all LATEXMK='latexmk -norc'
+python3 scripts/install-cvs.py "$cv_dir/output"
 python3 scripts/check-site.py --require-cvs
 ```
 
@@ -52,31 +64,27 @@ There is no scheduled deployment. When an embargo expires, push a change or run
 | Dutch | `https://jkorbmacher.xyz/nl/cv.pdf` |
 | Italian | `https://jkorbmacher.xyz/it/cv.pdf` |
 
-Each source URL and public path is maintained in `data/cv.json`. If replacing a
-Dropbox file preserves its shared link, rerun the deployment workflow to publish
-the new version. If Dropbox creates a new link, update that language's `source`
-in the manifest, retain `rlkey`, and use `dl=1`. The optional `st` parameter is
-not required. Confirm the link works without a Dropbox login.
+Edit and review the CVs in `jkorb/cv`. After merging changes there, run
+**Actions → Build and deploy → Run workflow** on the website's `main` branch
+or wait for the next website deployment. A push to the CV repository alone
+does not trigger this workflow.
 
-The download script stages every PDF, verifies the `%PDF-` signature and EOF
-marker, and only then moves the files to their public paths. These checks catch
-HTML error pages and incomplete downloads; they do not verify the CV's wording.
-Review the release itself when changing it.
+`data/cv.json` maps each compiled filename in `output/` to the public path
+used by the homepage's `{{< cv >}}` shortcode. Change labels in `i18n/*.yaml`.
+Preserve the English public path so old links keep working.
 
-The `{{< cv >}}` shortcode in each homepage selects the matching path from the
-same manifest. Change labels in `i18n/*.yaml`. Preserve the existing English
-public path so old links keep working.
-
-CVs are added after Hugo builds. A clean rebuild removes them; run the fetch
-script again afterward. Network-free local checks may omit downloading and run
-`python3 scripts/check-site.py` without `--require-cvs`.
+The installer checks every PDF's signature and end marker before replacing
+any public file. Run it after Hugo because a clean rebuild removes the PDFs.
+For routine local page checks, run `python3 scripts/check-site.py` without
+`--require-cvs`.
 
 ## Troubleshooting
 
 - **Build succeeds but does not deploy:** PR builds deliberately do not deploy.
   Check that the workflow ran from `main` and Pages uses GitHub Actions.
-- **CV fetch fails:** check network access and the public Dropbox link. Update the
-  manifest if its share key changed. Do not substitute an HTML download page.
+- **CV build fails.** Check the CV checkout revision in the workflow log,
+  run the tests at that revision, and compare the required TeX packages and
+  output filenames with the CV repository's README.
 - **A page is visible only locally:** preview flags may include drafts or future
   content. Check `draft` and `publishDate` in all translations.
 - **A translated project link disappears:** it is only listed when that language's

@@ -11,7 +11,7 @@ funder_url: "https://www.nwo.nl/en/calls/ssh-open-competition-xs-2026-round-2"
 project_period: "12 mesi"
 milestones:
   - title: "Strategia di ricerca e piano di dimostrazione"
-    status: "planned"
+    status: "active"
     description: "Mantenere un repository di strategia contenente un piano di dimostrazione creato con [`leanblueprint`](https://github.com/PatrickMassot/leanblueprint) che espliciti le dipendenze, schemi dimostrativi redatti da persone, skill per agenti IA e documentazione del processo di formalizzazione assistito dall’IA."
   - title: "Libreria Lean per la semantica dei verificatori"
     status: "planned"

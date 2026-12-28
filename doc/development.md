@@ -9,10 +9,11 @@ language CSS. WOFF2 font files and licenses are self-hosted in `static/fonts/`. 
 set. `static/` is copied unchanged; the legal notices retain their original text.
 
 The homepage is `layouts/home.html`, built on `_default/baseof.html`. The base
-provides metadata, a skip link, language navigation, and the footer. Project
-pages use `layouts/projects/lean.html`; ordinary pages use `_default/single.html`
-and section indexes use `_default/list.html`. The slide iframe template owns its
-whole HTML document and shares the language and home-control partials.
+provides metadata, a skip link, the linked site address, language navigation,
+and the footer. Project pages use `layouts/projects/lean.html`. Ordinary pages
+use `_default/single.html` and section indexes use `_default/list.html`. The slide
+iframe template owns its whole HTML document and uses the language partial and
+a compact home button.
 
 Homepage projects come from `data/projects.yaml`. The `project-visible` partial
 checks whether an internal page is published in the current language. Its URL
@@ -23,8 +24,8 @@ prevent its published child project from being built.
 ## Preview and build
 
 Use Hugo 0.164.0, matching the deployment pin. Hugo Extended is also supported.
-Python 3 and curl are needed for checks and CV downloads; there are no package
-installation steps.
+The site checks use the Python standard library. Only the optional local
+CV build needs Make and TeX.
 
 ```sh
 hugo server -D -F
@@ -37,16 +38,12 @@ Omit both to preview publication rules. English is `/`, followed by `/de/`,
 ```sh
 hugo --minify --gc --cleanDestinationDir --printI18nWarnings --panicOnWarning
 python3 scripts/check-site.py
-python3 scripts/test-fetch-cvs.py
-python3 scripts/fetch-cvs.py
-python3 scripts/check-site.py --require-cvs
+python3 scripts/test-install-cvs.py
 ```
 
-The first check is offline and allows CVs to be absent. The fetch requires
-network access and adds all four PDFs to `public/`. Run it after Hugo: a clean
-build removes downloaded files. A Hugo preview does not automatically fetch CVs.
-To preview them, run the fetch after starting the server; a subsequent clean
-build may require fetching again.
+Both checks run offline. Hugo renders the CV links even when the PDFs are
+absent. For a complete local release, follow the [CV build steps](deployment.md#local-release-build)
+after building the site. A clean Hugo build removes previously installed PDFs.
 
 If Hugo cannot write its default cache, pass
 `--cacheDir /tmp/jkorbmacher-hugo-cache` to the Hugo commands. `public/`, generated
@@ -54,14 +51,14 @@ resources, and the build lock are ignored by Git.
 
 ## Checks
 
-`test-fetch-cvs.py` checks successful installation and ensures HTML responses,
-truncated PDFs, and download failures leave existing CVs intact. It runs offline.
+`test-install-cvs.py` checks each language's public path and verifies that
+missing, invalid, or truncated PDFs leave existing CVs intact.
 
 `check-site.py` checks all 16 published HTML pages: language tags, reciprocal
 language switches, canonical and alternate URLs, localized CV links, local
-assets and links, fragment targets, project names, milestone count, slide title,
-home-return links, and absence of draft section indexes. `--require-cvs` also
-checks the downloaded PDF signatures and end markers. It does not check the
+assets and links, fragment targets, the map link, project names, milestone
+states, slide title, home-return links, and absence of draft section indexes.
+`--require-cvs` also checks the PDF signatures and end markers. It does not check the
 availability of every third-party website or replace a visual review.
 
 To check the original project embargo across all languages:

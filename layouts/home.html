@@ -22,10 +22,14 @@
       <section class="contact" aria-labelledby="contact-title">
         <h2 id="contact-title">{{ i18n "contact" }}</h2>
         {{ with hugo.Data.contact }}
+          {{ $location := printf "%s, %s %s, Nederland" .street .postal_code .city }}
           <address>
-            <span>{{ .department }}, {{ .institution }}</span>
-            <span>{{ .building }}, {{ .office }}, {{ i18n "floor" }}, {{ .street }}</span>
-            <span>{{ .postal_code }} {{ .city }}, {{ i18n "country" }}</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ $location }}"
+              title="{{ i18n "open_map" }}" target="_blank" rel="noopener noreferrer">
+              <span>{{ .department }}, {{ .institution }}{{ partial "icon.html" "arrow-up-right" }}</span>
+              <span class="office-location">{{ .building }}, {{ .office }}, <span>{{ i18n "floor" }},</span> <span>{{ .street }}</span></span>
+              <span>{{ .postal_code }} {{ .city }}, {{ i18n "country" }}</span>
+            </a>
           </address>
           <p class="contact-email">
             <a href="mailto:{{ .email }}">{{ partial "icon.html" "envelope" }}{{ .email }}</a>

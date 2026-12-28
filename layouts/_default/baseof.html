@@ -17,7 +17,10 @@
   </head>
   <body class="{{ with .Type }}type-{{ . | urlize }}{{ end }}{{ with .Layout }} layout-{{ . | urlize }}{{ end }}">
     <a class="skip-link" href="#main-content">{{ i18n "skip_content" }}</a>
-    {{ partial "languages.html" . }}
+    <header class="site-header">
+      <a class="site-return" href="{{ site.Home.RelPermalink }}" aria-label="{{ i18n "return_home" }}">jkorbmacher.<span class="domain-x">x</span><span class="domain-y">y</span><span class="domain-z">z</span></a>
+      {{ partial "languages.html" . }}
+    </header>
     {{ block "main" . }}{{ end }}
     {{ block "footer" . }}
       {{ partial "footer.html" . }}

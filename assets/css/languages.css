@@ -2,8 +2,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.15rem;
-  width: min(calc(100% - 2rem), 48rem);
-  margin: 0.75rem auto 0;
+  margin-left: auto;
   font: 0.8rem/1.4 var(--ui-font);
 }
 
@@ -35,18 +34,11 @@
   outline-offset: 0.16rem;
 }
 
-.languages + .home,
-.languages + .page,
-.languages + .project-page {
-  padding-top: 1.75rem;
-}
-
 .slide-viewer .languages {
   position: fixed;
   z-index: 1;
   top: 0.65rem;
   right: 0.65rem;
-  width: auto;
   margin: 0;
   background: #ffffff;
   border-radius: 0.2rem;

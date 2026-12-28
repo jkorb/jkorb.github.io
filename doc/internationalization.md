@@ -70,12 +70,11 @@ Avoid hardcoding `/projects/.../` as a visitor-facing URL in translated prose.
 
 ## CVs
 
-`data/cv.json` maps each Hugo language key to a public path and a Dropbox source.
-The homepage's `{{< cv >}}` shortcode selects the record and translated label.
-`scripts/fetch-cvs.py` reads the same manifest, downloads all PDFs into temporary
-files, and validates their signatures and end markers before installing them
-into `public/`. English retains its existing public address.
+`data/cv.json` maps each Hugo language key to the compiled filename in
+[jkorb/cv](https://github.com/jkorb/cv) and the published path. The CV build
+uses `en-us` for English and `ita` for Italian. Hugo uses `en` and `it`.
+The homepage's `{{< cv >}}` shortcode reads the same manifest as
+`scripts/install-cvs.py`. Preserve the existing English PDF address.
 
-To replace a release, edit only its `source` in the manifest. Keep `rlkey`, use
-`dl=1` for downloading, and omit the optional `st` parameter. Build, fetch, and
-run `check-site.py --require-cvs` before publishing. See [deployment](deployment.md).
+Edit CV translations in the CV repository. See [deployment](deployment.md)
+for build and publication instructions.

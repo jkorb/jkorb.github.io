@@ -17,9 +17,10 @@ material; do not copy it into the site.
   prose and headings, Open Sans interface text, white background,
   dark text, blue links, grayscale portrait, and plain headings. Keep the
   compact language links usable by keyboard and without JavaScript.
-- `data/cv.json` is the single source for public CV paths and Dropbox URLs. The
-  `cv` shortcode links the current language's PDF. PDFs belong only in build
-  output; never commit them. Preserve `/cv_jkorbmacher.pdf` for English.
+- `data/cv.json` maps compiled filenames from `jkorb/cv` to public CV paths.
+  The `cv` shortcode links the current language's PDF. Build the CVs separately
+  and install them after Hugo runs. Never commit PDFs or the CV checkout.
+  Preserve `/cv_jkorbmacher.pdf` for English.
 - Internal project links must resolve through the current Hugo site. Hide links
   to unpublished pages. Keep `draft` and `publishDate` consistent across languages;
   never add `-D` or `-F` to the production workflow.
@@ -34,14 +35,17 @@ material; do not copy it into the site.
 hugo server -D -F                       # preview drafts and future pages
 hugo --minify --gc --cleanDestinationDir --printI18nWarnings --panicOnWarning
 python3 scripts/check-site.py           # generated-page regression checks
-python3 scripts/test-fetch-cvs.py       # offline download-failure tests
-python3 scripts/fetch-cvs.py             # network required; run after Hugo
+python3 scripts/test-install-cvs.py     # offline CV installation tests
+make -C ../cv test                      # separate checkout of jkorb/cv
+make -C ../cv -j4 all LATEXMK='latexmk -norc'
+python3 scripts/install-cvs.py ../cv/output
 python3 scripts/check-site.py --require-cvs
 ```
 
 Use the Hugo version pinned in `.github/workflows/build-and-deploy.yaml` for
-release checks (currently 0.164.0). Python 3 and curl are needed for CV downloads
-and validation; no Python packages are needed. If the default Hugo cache is
+release checks (currently 0.164.0). The CV build needs Python 3.9+, Make and
+TeX Live or MacTeX. See [doc/deployment.md](doc/deployment.md) for setup.
+If the default Hugo cache is
 unwritable, add `--cacheDir /tmp/jkorbmacher-hugo-cache`.
 
 Check desktop and narrow mobile layouts after styling changes. Check language

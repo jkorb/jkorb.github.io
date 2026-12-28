@@ -32,15 +32,21 @@ decorative imagery, frameworks, tracking, and remote font dependencies.
   compact metadata, collaborator lists, profile links, and PDF/CV links retain
   their useful icons.
 - Contact, profiles, projects, and slides form a simple vertical sequence.
+  The office address opens Google Maps. A faint box and an arrow appear on
+  hover or keyboard focus. Touch screens keep the arrow visible.
 - Project descriptions use upright body text. Reserve italics for explicit
   emphasis in the content rather than applying them to entire descriptions.
-- Project pages add a compact metadata line and a milestone list. Status markers
-  are accompanied by words, so color is not the only indication of state.
+- Project pages add a compact metadata line and a milestone list. A green dot
+  and a translated status label identify the current step.
 
 The existing design uses gray accents. Do not introduce a new palette based on
 older instructions elsewhere in the workspace.
 
-## Language control
+## Header and language control
+
+The site address at the upper left links to the current language's homepage.
+The address uses one weight of Open Sans throughout. The letters in `.xyz`
+use muted red, green, and blue alongside the gray name.
 
 Four small text links (`en`, `de`, `nl`, `it`) sit above the content at the right
 edge. The current language has a thin border and bold text. Each target is at
@@ -121,7 +127,7 @@ letters render without an installed font or a font download.
 
 `static/favicon.ico` is the fallback, with 16, 32, 48, and 64px images.
 `layouts/partials/favicons.html` supplies both formats to the main layout and
-the independent slide viewer. Home-return controls use the same SVG mark.
+the independent slide viewer. The slide viewer's home link uses the same SVG mark.
 To regenerate the ICO after editing the SVG, use ImageMagick:
 
 ```sh

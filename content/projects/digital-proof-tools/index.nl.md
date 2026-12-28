@@ -11,7 +11,7 @@ funder_url: "https://www.nwo.nl/en/calls/ssh-open-competition-xs-2026-round-2"
 project_period: "12 maanden"
 milestones:
   - title: "Onderzoeksstrategie en bewijsblauwdruk"
-    status: "planned"
+    status: "active"
     description: "Een strategierepository bijhouden met een in [`leanblueprint`](https://github.com/PatrickMassot/leanblueprint) gemaakte bewijsblauwdruk waarin afhankelijkheden expliciet zijn vastgelegd, door mensen geschreven bewijsplannen, skills voor AI-agenten en verslagen van het AI-ondersteunde formaliseringsproces."
   - title: "Lean-bibliotheek voor waarmakersemantiek"
     status: "planned"

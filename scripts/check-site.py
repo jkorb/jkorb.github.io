@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 
@@ -84,6 +84,9 @@ def check_site(root, require_cvs, embargoed):
                 assert (link.get('aria-current') == 'page') == (target == lang)
                 assert page.select('link', rel='alternate', hreflang=locales[target], href=ORIGIN + expected)
             assert page.select('link', rel='alternate', hreflang='x-default', href=ORIGIN + '/' + route)
+            home = page.select('a', href=prefix, **{'class': 'site-return'})
+            assert len(home) == 1, f'Missing or duplicate home link for {url}'
+            assert DOMAIN in home[0].get('aria-label', ''), f'Wrong home link label: {url}'
             if not route:
                 assert page.select('a', href='/' + cvs[lang]['path']), f'Wrong CV: {url}'
                 assert bool(page.select('a', href=prefix + project)) != embargoed
@@ -94,17 +97,21 @@ def check_site(root, require_cvs, embargoed):
                     assert name in raw, f'Official name changed: {name}'
                 contact_label = {'en': 'Contact', 'de': 'Kontakt', 'nl': 'Contact', 'it': 'Contatti'}[lang]
                 assert re.search(r'id=["\']?contact-title["\']?[^>]*>' + contact_label + '</h2>', raw), f'Untranslated contact heading: {url}'
-            if route in [project, slide]:
-                home = page.select('a', href=prefix, **{'class': 'site-return'})
-                assert home, f'Home link loses language: {url}'
-                assert DOMAIN in home[0].get('aria-label', ''), f'Wrong home link label: {url}'
+                maps = page.select('a', **{'class': 'map-link'})
+                assert len(maps) == 1 and 'Google Maps' in maps[0].get('title', ''), f'Missing map link: {url}'
+                location = urlsplit(maps[0]['href'])
+                assert (location.scheme, location.netloc, location.path) == ('https', 'www.google.com', '/maps/search/')
+                params = parse_qs(location.query)
+                assert params.get('api') == ['1'] and params.get('query'), f'Invalid map search: {url}'
             if route == slide:
                 assert page.select('iframe', src='https://link.excalidraw.com/p/readonly/wWzsSFToiHH92Ijb7wwL', title='No Variables (Gap.12, September 2025)')
             if route == project:
                 raw = path.read_text()
                 for name in ['Digital Proof Tools for Philosophical Logic', 'NWO Open Competition – XS', 'Mark Jago']:
                     assert name in raw, f'Official name changed: {name}'
-                assert len(page.select('li', **{'class': 'milestone milestone--planned'})) == 4
+                milestones = [li for li in page.select('li') if 'milestone' in li.get('class', '').split()]
+                assert [li['class'] for li in milestones] == ['milestone milestone--active'] + ['milestone milestone--planned'] * 3
+                assert [li.get('aria-current') for li in milestones] == ['step', None, None, None]
         assert not (root / prefix.lstrip('/') / 'projects/index.html').exists(), 'Draft section published'
         if embargoed:
             assert not (root / prefix.lstrip('/') / project / 'index.html').exists(), 'Embargoed project published'
@@ -139,7 +146,7 @@ def check_site(root, require_cvs, embargoed):
     for sitemap in root.rglob('sitemap.xml'):
         for loc in ET.parse(sitemap).iterfind('.//{*}loc'):
             assert loc.text.startswith(ORIGIN + '/'), f'Wrong domain in {sitemap}: {loc.text}'
-    print(f'Checked {len(pages)} pages: languages, navigation, metadata, names, local links, assets, and publication rules.' + (' All four CVs are valid PDFs.' if require_cvs else ' CV downloads not required.'))
+    print(f'Checked {len(pages)} pages: languages, navigation, metadata, names, local links, assets, and publication rules.' + (' All four CVs are valid PDFs.' if require_cvs else ' CV files not required.'))
 
 
 if __name__ == '__main__':

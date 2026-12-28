@@ -13,14 +13,15 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Hugo
         uses: peaceiris/actions-hugo@v3
@@ -35,12 +36,32 @@ jobs:
       - name: Build website
         run: hugo --minify --gc --cleanDestinationDir --printI18nWarnings --panicOnWarning
 
-      - name: Test CV download validation
-        run: python3 scripts/test-fetch-cvs.py
+      - name: Test CV installation
+        run: python3 scripts/test-install-cvs.py
 
-      # PDFs are downloaded only into the temporary deployment artifact.
-      - name: Add current CVs to deployment
-        run: python3 scripts/fetch-cvs.py
+      - name: Check out CV source
+        uses: actions/checkout@v7
+        with:
+          repository: jkorb/cv
+          ref: main
+          path: cv-source
+          persist-credentials: false
+
+      - name: Install CV build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git make python3 latexmk cm-super \
+            texlive-latex-extra texlive-fonts-recommended texlive-plain-generic \
+            texlive-lang-german texlive-lang-italian texlive-lang-european
+
+      - name: Test and build all four CVs
+        run: |
+          make -C cv-source test
+          make -C cv-source -j4 all LATEXMK='latexmk -norc'
+
+      - name: Install CVs in the Pages artifact
+        run: python3 scripts/install-cvs.py cv-source/output
 
       - name: Check translated pages and CVs
         run: python3 scripts/check-site.py --require-cvs
@@ -53,7 +74,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
