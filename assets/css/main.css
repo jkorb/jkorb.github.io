@@ -362,14 +362,29 @@ h3 {
   }
 }
 
-.contact-email {
-  margin: 0.75rem 0 0;
+.contact-emails {
+  display: grid;
+  grid-template-columns: auto max-content;
+  align-items: center;
+  gap: 0.125rem 0.375rem;
+  width: fit-content;
+  margin-top: 0.75rem;
 }
 
-.contact-email a {
-  display: inline-flex;
+.contact-emails a {
+  display: flex;
+  width: fit-content;
   gap: 0.5rem;
   align-items: center;
+}
+
+.email-label {
+  color: var(--muted);
+  font: 0.8125rem/1.4 var(--ui-font);
+}
+
+.email-label span {
+  margin-right: 0.125rem;
 }
 
 .site-footer {

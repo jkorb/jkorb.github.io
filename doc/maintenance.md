@@ -10,7 +10,7 @@ served by GitHub Pages.
 | `content/_index*.md` | Homepage translations, title, introduction, and profile-image settings |
 | `i18n/*.yaml` | Translated labels and project summaries |
 | `data/cv.json` | Compiled CV filenames and public paths by language |
-| `data/contact.yaml` | Postal address and email address |
+| `data/contact.yaml` | Postal address and email addresses |
 | `data/links.yaml` | Links shown under “Elsewhere” |
 | `data/projects.yaml` | Links shown under “Projects” |
 | `content/projects/digital-proof-tools/index.md` | NWO project page |
@@ -37,8 +37,9 @@ the small external-link indicator. Internal links remain in the same tab.
 ## Editing contact information
 
 Edit `data/contact.yaml`. The homepage template reads this file directly, so
-the contact details do not need to be duplicated in HTML. Floor and country
-labels are translated in `i18n/*.yaml`; official address names remain shared.
+the contact details do not need to be duplicated in HTML. The `emails` list
+sets the display order. Translate each email's `label_key` in `i18n/*.yaml`
+along with the floor and country labels. Official address names remain shared.
 
 Keep the existing field names unless the corresponding markup in
 `layouts/home.html` is also updated.

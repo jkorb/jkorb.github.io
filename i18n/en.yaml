@@ -10,6 +10,10 @@ language:
   other: "Language"
 contact:
   other: "Contact"
+email_university:
+  other: "University"
+email_private:
+  other: "Private"
 open_map:
   other: "Open in Google Maps"
 elsewhere:

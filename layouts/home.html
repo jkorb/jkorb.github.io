@@ -31,9 +31,12 @@
               <span>{{ .postal_code }} {{ .city }}, {{ i18n "country" }}</span>
             </a>
           </address>
-          <p class="contact-email">
-            <a href="mailto:{{ .email }}">{{ partial "icon.html" "envelope" }}{{ .email }}</a>
-          </p>
+          <div class="contact-emails">
+            {{ range .emails }}
+              <a href="mailto:{{ .address }}" aria-describedby="{{ .label_key }}">{{ partial "icon.html" "envelope" }}{{ .address }}</a>
+              <span class="email-label" id="{{ .label_key }}"><span aria-hidden="true">·</span> {{ i18n .label_key }}</span>
+            {{ end }}
+          </div>
         {{ end }}
       </section>
 

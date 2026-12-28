@@ -10,6 +10,10 @@ language:
   other: "Taal"
 contact:
   other: "Contact"
+email_university:
+  other: "Universiteit"
+email_private:
+  other: "Privé"
 open_map:
   other: "Openen in Google Maps"
 elsewhere:
